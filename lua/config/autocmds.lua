@@ -6,11 +6,22 @@ end
 autocmd("TextYankPost", {
   desc = "Highlight yanked text",
   callback = function()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 
--- nvim-treesitter's main branch only installs parsers; highlighting has to be started per buffer.
+if vim.env.SSH_CONNECTION then
+  autocmd("TextYankPost", {
+    desc = "Copy yanks and deletes to the local clipboard",
+    callback = function()
+      if vim.v.event.regname == "" then
+        vim.fn.setreg("+", vim.v.event.regcontents, vim.v.event.regtype)
+      end
+    end,
+  })
+end
+
+-- nvim-treesitter doesn't start highlighting itself.
 autocmd("FileType", {
   desc = "Start treesitter",
   callback = function(ev)

@@ -1,3 +1,37 @@
+-- Lowercased file names whose contents must never reach Copilot.
+local secret_files = {
+  "^%.env",
+  "%.env$",
+  "%.pem$",
+  "%.key$",
+  "keybox.*%.xml$",
+  "^id_rsa",
+  "^id_dsa",
+  "^id_ecdsa",
+  "^id_ed25519",
+  "^credentials$",
+  "^credentials%.json$",
+  "^secrets%.json$",
+  "^secrets%.toml$",
+  "^secrets%.ya?ml$",
+  "^%.netrc$",
+  "^%.npmrc$",
+  "^%.pypirc$",
+}
+
+local function should_attach(buf, path)
+  if not vim.bo[buf].buflisted or vim.bo[buf].buftype ~= "" then
+    return false
+  end
+  local name = vim.fs.basename(path):lower()
+  for _, pattern in ipairs(secret_files) do
+    if name:find(pattern) then
+      return false
+    end
+  end
+  return true
+end
+
 return {
   "zbirenbaum/copilot.lua",
   enabled = require("config.profile").full,
@@ -20,6 +54,7 @@ return {
     },
     -- Copilot skips these by default.
     filetypes = { markdown = true, yaml = true, gitcommit = true },
+    should_attach = should_attach,
   },
   config = function(_, opts)
     require("copilot").setup(opts)

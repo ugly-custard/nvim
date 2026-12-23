@@ -16,6 +16,7 @@ local servers = {
   gopls = { settings = { gopls = { staticcheck = true } } },
   tailwindcss = {},
   ts_ls = {},
+  basedpyright = {},
   -- Only attaches where an eslint config exists (lspconfig's root_dir); uses the project's eslint.
   eslint = {},
   ruff = {},
@@ -65,7 +66,12 @@ local function on_attach(event)
     vim.api.nvim_create_autocmd("LspDetach", {
       buffer = buf,
       group = group,
-      callback = function()
+      callback = function(ev)
+        for _, other in ipairs(vim.lsp.get_clients({ bufnr = buf, method = "textDocument/documentHighlight" })) do
+          if other.id ~= ev.data.client_id then
+            return
+          end
+        end
         vim.lsp.buf.clear_references()
         vim.api.nvim_del_augroup_by_id(group)
       end,
@@ -85,7 +91,7 @@ return {
     enabled = full,
     event = { "BufReadPre", "BufNewFile" },
     dependencies = {
-      -- Loaded before servers start: its plugin/ file adds completion capabilities to vim.lsp.config("*").
+      -- Before servers start, so they get completion capabilities.
       "saghen/blink.cmp",
       { "mason-org/mason.nvim", opts = {} },
       "mason-org/mason-lspconfig.nvim",
@@ -107,7 +113,7 @@ return {
         float = { source = true, header = "", prefix = "" },
       })
 
-      -- nvim-highlight-colors draws color swatches (also in non-LSP files).
+      -- Colors come from nvim-highlight-colors, which also covers non-LSP files.
       vim.lsp.document_color.enable(false)
 
       vim.api.nvim_create_autocmd("LspAttach", {
@@ -119,12 +125,21 @@ return {
         vim.lsp.config(name, cfg)
       end
 
-      require("mason-tool-installer").setup({
+      local installer = require("mason-tool-installer")
+      installer.setup({
         ensure_installed = vim.list_extend(vim.tbl_keys(servers), { "stylua", "prettierd", "shellcheck" }),
+        -- The check loads Mason's whole registry.
+        start_delay = 3000,
       })
-      -- Last: enabling starts servers for already-open buffers, which must see the config above.
-      -- stylua is installed for conform; mason-lspconfig would also start its --lsp mode.
-      require("mason-lspconfig").setup({ automatic_enable = { exclude = { "stylua" } } })
+      -- Its VimEnter trigger is missed when the first file is opened from the dashboard.
+      if vim.v.vim_did_enter == 1 then
+        installer.run_on_start()
+      end
+
+      -- automatic_enable would scan the registry on the first file open.
+      require("mason-lspconfig").setup({ automatic_enable = false })
+      -- Last, so already-open buffers get the config above.
+      vim.lsp.enable(vim.tbl_keys(servers))
     end,
   },
   { "j-hui/fidget.nvim", enabled = full, event = "LspAttach", opts = {} },

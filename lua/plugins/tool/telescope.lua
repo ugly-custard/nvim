@@ -4,8 +4,11 @@ local function builtin(name, opts)
   end
 end
 
--- A node_modules that isn't gitignored would flood the results.
-local excludes = { "--hidden", "--glob=!**/.git/*", "--glob=!**/node_modules/*" }
+-- Search hidden files, but skip dependencies, caches and toolchains (millions of files under ~).
+local excludes = { "--hidden" }
+for _, dir in ipairs({ ".git", "node_modules", ".cache", ".local/share", ".bun", ".cargo", ".rustup", ".npm" }) do
+  excludes[#excludes + 1] = "--glob=!**/" .. dir .. "/*"
+end
 
 local function copy_hash(prompt_bufnr)
   local hash = require("telescope.actions.state").get_selected_entry().value

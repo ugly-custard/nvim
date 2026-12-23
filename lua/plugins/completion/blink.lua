@@ -9,12 +9,11 @@ end
 return {
   "saghen/blink.cmp",
   enabled = require("config.profile").full,
-  -- Release tag: blink downloads its prebuilt Rust fuzzy matcher for it.
+  -- Releases ship a prebuilt fuzzy matcher.
   version = "1.*",
   event = { "InsertEnter", "CmdlineEnter" },
   dependencies = {
     "rafamadriz/friendly-snippets",
-    "mikavilpas/blink-ripgrep.nvim",
     "joelazar/blink-calc",
   },
   opts = {
@@ -32,7 +31,8 @@ return {
       ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
     },
     completion = {
-      list = { selection = { preselect = true, auto_insert = false } },
+      -- <CR> accepts only an explicitly picked item.
+      list = { selection = { preselect = false, auto_insert = false } },
       menu = {
         draw = {
           treesitter = { "lsp" },
@@ -43,15 +43,10 @@ return {
       ghost_text = { enabled = true },
     },
     sources = {
-      default = { "lsp", "path", "snippets", "buffer", "ripgrep", "calc" },
+      default = { "lsp", "path", "snippets", "buffer", "calc" },
       per_filetype = { lua = { inherit_defaults = true, "lazydev" } },
       providers = {
         lazydev = { name = "LazyDev", module = "lazydev.integrations.blink", score_offset = 100 },
-        ripgrep = {
-          name = "Ripgrep",
-          module = "blink-ripgrep",
-          opts = { backend = { use = "gitgrep-or-ripgrep" } },
-        },
         calc = { name = "Calc", module = "blink-calc" },
         snippets = {
           opts = { extended_filetypes = { javascriptreact = { "html" }, typescriptreact = { "html" } } },

@@ -6,8 +6,8 @@ Personal Neovim config. Started from kickstart.nvim; the structure has since bee
 
 | Profile          | Selected by                                            | Contents                                                                                                                                                                                                      |
 | ---------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `full` (default) | `NVIM_PROFILE` unset, or anything other than `minimal` | Everything: LSP + Mason (blink.cmp, copilot, conform, nvim-lint), telescope, trouble, diffview, DAP, LaTeX, tree-sitter context and autotag, image previews                                                   |
-| `minimal`        | `NVIM_PROFILE=minimal`                                 | Editor and navigation essentials: treesitter, neo-tree, mini, faster.nvim, smart-splits, gitsigns, noice, which-key, suda, render-markdown — no LSP/Mason, no completion, no telescope, no debugger, no LaTeX |
+| `full` (default) | `NVIM_PROFILE` unset, or anything other than `minimal` | Everything: LSP + Mason (blink.cmp, copilot, conform, nvim-lint), trouble, diffview, DAP, LaTeX, tree-sitter context and autotag, image previews                                                              |
+| `minimal`        | `NVIM_PROFILE=minimal`                                 | Editor and navigation essentials: treesitter, telescope, neo-tree, mini, faster.nvim, smart-splits, gitsigns, noice, which-key, suda, render-markdown — no LSP/Mason, no completion, no debugger, no LaTeX    |
 
 Detection lives in `lua/config/profile.lua` and is read once at startup. Set `NVIM_PROFILE=minimal`
 in the shell env of the machines that should run minimal (e.g. a line in `~/.zshenv`). Specs that are
@@ -18,13 +18,13 @@ on minimal.
 
 Both profiles:
 
-- Neovim 0.12+
+- Neovim 0.13+
 - git, ripgrep, curl, tar, gzip, make
 - a C compiler and `tree-sitter-cli` >= 0.26.1 — nvim-treesitter builds parsers on the machine
 
 `full` only:
 
-- node/npm (prettierd and the JS/TS servers), go, python3 (debugpy)
+- node/npm (prettierd and the JS/TS servers), go, python3 (debugpy, basedpyright)
 - `perl-yaml-tiny` and `perl-file-homedir` — latexindent, used for LaTeX formatting
 - a TeX distribution with `latexmk` (vimtex compiles), `chktex` (texlab lints) and `latexindent`
   (Arch: `texlive-binextra`), plus `zathura` with a PDF backend for `:VimtexView`
@@ -44,7 +44,7 @@ tmux (`~/.config/tmux/tmux.conf`):
 set -s extended-keys on                  # nvim requests extended keys; without this, C-; and friends never arrive
 set -as terminal-features 'xterm*:extkeys'
 set -g set-clipboard on                  # OSC 52, the clipboard path used over SSH
-set -s get-clipboard request
+set -s get-clipboard request             # only needed for "+p over SSH
 set -g allow-passthrough on              # lets image previews reach kitty through tmux
 ```
 
@@ -88,7 +88,7 @@ lockfile from a VPS.
 ## Layout
 
 ```
-init.lua                              leaders, then config/{options,keymaps,autocmds,lazy}
+init.lua                              leaders, then config/{options,keymaps,lazy,autocmds}
 lua/config/profile.lua                full/minimal detection
 lua/config/*.lua                      options, keymaps, autocmds, lazy.nvim setup
 lua/plugins/<category>/<plugin>.lua   one file per plugin
@@ -101,9 +101,12 @@ spec's `keys` field — lazy.nvim binds them and loads the plugin on use. Buffer
 
 ## Keymaps
 
-`<leader>` is `<space>`, `<localleader>` is `\`. Press `<leader>?` for which-key to browse the rest,
+`<leader>` and `<localleader>` are both `<space>`. Press `<leader>?` for which-key to browse the rest,
 or read `lua/config/keymaps.lua` for the general maps and the `keys` field of each plugin file. Keys
-that come from full-only plugins (telescope, DAP, trouble, conform, grug-far) don't exist on minimal.
+that come from full-only plugins (DAP, trouble, conform, grug-far) don't exist on minimal.
+
+Over SSH, yanks and deletes are copied to the local clipboard, but `p` pastes nvim's own register;
+use `"+p` (or the terminal's paste) for text copied on the local machine.
 
 | Key                                        | Action                                                        |
 | ------------------------------------------ | ------------------------------------------------------------- |

@@ -42,7 +42,7 @@ opt.whichwrap = "bs<>[]hl"
 opt.list = true
 opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
--- foldmethod/foldexpr are set per window by nvim-origami (LSP, then treesitter, then indent).
+-- nvim-origami picks the fold method per window: LSP, treesitter, then indent.
 opt.foldlevel = 99
 opt.foldlevelstart = 99
 opt.foldcolumn = "auto:1"
@@ -51,12 +51,12 @@ opt.fillchars = { foldopen = "", foldclose = "", foldsep = " ", fold = " "
 opt.wildignore:append({ ".git", "*/node_modules/*" })
 opt.shortmess:append("mr")
 
--- Over SSH there's no local clipboard tool; OSC 52 goes through the terminal.
--- Auto-detection is skipped once 'clipboard' is set, so it has to be explicit.
+-- SSH: the clipboard goes through the terminal (OSC 52).
 if vim.env.SSH_CONNECTION then
   vim.g.clipboard = "osc52"
+else
+  -- Deferred: provider detection costs ~4ms at startup.
+  vim.schedule(function()
+    opt.clipboard = "unnamedplus"
+  end)
 end
--- Deferred: setting 'clipboard' runs provider detection, which costs ~4ms at startup.
-vim.schedule(function()
-  opt.clipboard = "unnamedplus"
-end)

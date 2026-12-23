@@ -2,6 +2,9 @@ local parsers = {
   "bash",
   "diff",
   "dockerfile",
+  "fish",
+  "gitignore",
+  "ini",
   "json",
   "lua",
   "markdown",
@@ -9,6 +12,7 @@ local parsers = {
   "toml",
   "vim",
   "vimdoc",
+  "xml",
   "yaml",
 }
 
@@ -17,10 +21,15 @@ if require("config.profile").full then
     "c",
     "cpp",
     "css",
+    "csv",
+    "d",
+    "desktop",
     "go",
     "html",
+    "hyprlang",
     "javascript",
     "python",
+    "qmljs",
     "tsx",
     "typescript",
   })
